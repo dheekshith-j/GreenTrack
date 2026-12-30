@@ -21,12 +21,12 @@ import {
 
 // Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyAnFycA5cClwY7LSAlhC9dhYozEsMXhY2M",
-  authDomain: "greentrack-03.firebaseapp.com",
-  projectId: "greentrack-03",
-  storageBucket: "greentrack-03.firebasestorage.app",
-  messagingSenderId: "278533944889",
-  appId: "1:278533944889:web:d1da02b61a5e73c13fbfe8"
+    apiKey: "AIzaSyAnFycA5cClwY7LSAlhC9dhYozEsMXhY2M",
+    authDomain: "greentrack-03.firebaseapp.com",
+    projectId: "greentrack-03",
+    storageBucket: "greentrack-03.firebasestorage.app",
+    messagingSenderId: "278533944889",
+    appId: "1:278533944889:web:d1da02b61a5e73c13fbfe8"
 };
 
 // Initialize Firebase
@@ -187,8 +187,9 @@ function displayTrees() {
 
         const qrContainer = document.getElementById("qr-" + tree.id);
 
+        // FIXED: Always use the live website URL
         const profileURL =
-            window.location.href.split("#")[0] +
+            "https://dheekshith-j.github.io/GreenTrack/" +
             "#tree=" + encodeURIComponent(tree.id);
 
         if (window.QRCode) {
