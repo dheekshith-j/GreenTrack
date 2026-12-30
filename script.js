@@ -1,4 +1,3 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
@@ -188,8 +187,9 @@ function displayTrees() {
 
         const qrContainer = document.getElementById("qr-" + tree.id);
 
+        // Always use the live GitHub Pages URL
         const profileURL =
-            window.location.href.split("#")[0] +
+            "https://dheekshith-j.github.io/GreenTrack/" +
             "#tree=" + encodeURIComponent(tree.id);
 
         if (window.QRCode) {
@@ -326,12 +326,12 @@ function renderMaintenanceHistory() {
 
         entry.appendChild(details);
 
-        // Show delete button only to logged-in caretakers
+        // Delete button for caretakers
         if (currentUser) {
             const deleteButton = document.createElement("button");
 
-            deleteButton.innerText = "Delete Record";
             deleteButton.className = "delete-record-button";
+            deleteButton.innerText = "Delete Record";
 
             deleteButton.onclick = function (event) {
                 event.stopPropagation();
@@ -345,7 +345,7 @@ function renderMaintenanceHistory() {
     });
 }
 
-// Delete a maintenance record
+// Delete maintenance record
 async function deleteMaintenanceRecord(recordId) {
     if (!currentUser) {
         alert("Only caretakers can delete records.");
@@ -367,6 +367,7 @@ async function deleteMaintenanceRecord(recordId) {
 
     } catch (error) {
         console.error(error);
+
         alert("Unable to delete the record. Please try again.");
     }
 }
@@ -488,6 +489,7 @@ onSnapshot(collection(db, "trees"), snapshot => {
                 "Status: " + getTreeStatus(updatedTree);
         }
     }
+
 }, error => {
     console.error(error);
 
@@ -517,6 +519,7 @@ onSnapshot(collection(db, "maintenanceRecords"), snapshot => {
         document.getElementById("profileStatus").innerText =
             "Status: " + getTreeStatus(selectedTree);
     }
+
 }, error => {
     console.error(error);
 
@@ -527,6 +530,7 @@ onSnapshot(collection(db, "maintenanceRecords"), snapshot => {
 // Close profile
 function closeProfile() {
     document.getElementById("treeProfile").style.display = "none";
+
     selectedTree = null;
 
     history.replaceState(
