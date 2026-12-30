@@ -1,10 +1,46 @@
 
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    doc,
+    getDoc,
+    setDoc,
+    addDoc,
+    onSnapshot,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyAnFycA5cClwY7LSAlhC9dhYozEsMXhY2M",
+  authDomain: "greentrack-03.firebaseapp.com",
+  projectId: "greentrack-03",
+  storageBucket: "greentrack-03.firebasestorage.app",
+  messagingSenderId: "278533944889",
+  appId: "1:278533944889:web:d1da02b61a5e73c13fbfe8"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
 let selectedTree = null;
+let trees = [];
+let maintenanceRecords = [];
+let currentUser = null;
 
-let maintenanceRecords =
-    JSON.parse(localStorage.getItem("maintenanceRecords")) || [];
-
-const trees = [
+// Initial sample tree information
+const initialTrees = [
     {
         id: "TREE001",
         name: "Neem",
@@ -31,6 +67,42 @@ const trees = [
     }
 ];
 
+// Create initial tree documents if they don't exist
+async function ensureTreeDocuments() {
+    for (const tree of initialTrees) {
+        const treeRef = doc(db, "trees", tree.id);
+        const treeSnapshot = await getDoc(treeRef);
+
+        if (!treeSnapshot.exists()) {
+            await setDoc(treeRef, tree);
+        }
+    }
+}
+
+// Migrate old browser records to Firebase once
+async function migrateOldRecords() {
+    if (localStorage.getItem("greenTrackMigrated")) {
+        return;
+    }
+
+    const oldRecords =
+        JSON.parse(localStorage.getItem("maintenanceRecords")) || [];
+
+    for (const record of oldRecords) {
+        await addDoc(collection(db, "maintenanceRecords"), {
+            treeID: record.treeID,
+            height: record.height,
+            watering: record.watering,
+            health: record.health,
+            observations: record.observations || "",
+            date: record.date || new Date().toLocaleDateString(),
+            createdAt: serverTimestamp()
+        });
+    }
+
+    localStorage.setItem("greenTrackMigrated", "true");
+}
+
 // Get latest tree health status
 function getTreeStatus(tree) {
     const records = maintenanceRecords.filter(
@@ -42,7 +114,7 @@ function getTreeStatus(tree) {
         : tree.status;
 }
 
-// Open a particular tree profile
+// Open a tree profile
 function openTreeProfile(tree) {
     selectedTree = tree;
 
@@ -50,12 +122,17 @@ function openTreeProfile(tree) {
 
     document.getElementById("profileName").innerText = tree.name;
     document.getElementById("profileID").innerText = "ID: " + tree.id;
+
     document.getElementById("profileLocation").innerText =
         "Location: " + tree.location;
+
     document.getElementById("profileStatus").innerText =
         "Status: " + getTreeStatus(tree);
 
     document.getElementById("updateMessage").innerText = "";
+
+    document.getElementById("maintenanceForm").style.display =
+        currentUser ? "block" : "none";
 
     renderMaintenanceHistory();
 
@@ -69,6 +146,11 @@ function displayTrees() {
     const treeList = document.getElementById("treeList");
 
     treeList.innerHTML = "";
+
+    if (trees.length === 0) {
+        treeList.innerText = "No tree information available yet.";
+        return;
+    }
 
     trees.forEach(tree => {
         const card = document.createElement("div");
@@ -85,6 +167,7 @@ function displayTrees() {
             <hr>
 
             <h4>Scan to View Tree Profile</h4>
+
             <div id="qr-${tree.id}" style="
                 display:flex;
                 justify-content:center;
@@ -102,19 +185,18 @@ function displayTrees() {
 
         treeList.appendChild(card);
 
-        // Generate unique QR code
         const qrContainer = document.getElementById("qr-" + tree.id);
 
         const profileURL =
             window.location.href.split("#")[0] +
             "#tree=" + encodeURIComponent(tree.id);
 
-        if (typeof QRCode !== "undefined") {
-            new QRCode(qrContainer, {
+        if (window.QRCode) {
+            new window.QRCode(qrContainer, {
                 text: profileURL,
                 width: 120,
                 height: 120,
-                correctLevel: QRCode.CorrectLevel.H
+                correctLevel: window.QRCode.CorrectLevel.H
             });
         } else {
             qrContainer.innerText = "QR library unavailable";
@@ -122,7 +204,7 @@ function displayTrees() {
     });
 }
 
-// Dashboard updates
+// Update dashboard
 function updateDashboard() {
     let healthy = 0;
     let attention = 0;
@@ -140,8 +222,13 @@ function updateDashboard() {
     document.getElementById("attentionTrees").innerText = attention;
 }
 
-// Save maintenance update
-function saveUpdate() {
+// Save maintenance update to Firebase
+async function saveUpdate() {
+    if (!currentUser) {
+        alert("Please log in as a caretaker first!");
+        return;
+    }
+
     if (!selectedTree) {
         alert("Please select a tree first!");
         return;
@@ -150,6 +237,7 @@ function saveUpdate() {
     const height = document.getElementById("treeHeight").value;
     const watering = document.getElementById("watering").value;
     const health = document.getElementById("health").value;
+
     const observations =
         document.getElementById("observations").value.trim();
 
@@ -158,41 +246,53 @@ function saveUpdate() {
         return;
     }
 
-    const record = {
-        treeID: selectedTree.id,
-        height: height,
-        watering: watering,
-        health: health,
-        observations: observations,
-        date: new Date().toLocaleDateString()
-    };
+    const saveButton = document.getElementById("saveButton");
 
-    maintenanceRecords.push(record);
+    saveButton.disabled = true;
+    saveButton.innerText = "Saving...";
 
-    localStorage.setItem(
-        "maintenanceRecords",
-        JSON.stringify(maintenanceRecords)
-    );
+    try {
+        const record = {
+            treeID: selectedTree.id,
+            height: height,
+            watering: watering,
+            health: health,
+            observations: observations,
+            date: new Date().toLocaleDateString(),
+            createdAt: serverTimestamp()
+        };
 
-    selectedTree.status = health;
+        await addDoc(
+            collection(db, "maintenanceRecords"),
+            record
+        );
 
-    renderMaintenanceHistory();
-    displayTrees();
-    updateDashboard();
+        await setDoc(
+            doc(db, "trees", selectedTree.id),
+            { status: health },
+            { merge: true }
+        );
 
-    document.getElementById("profileStatus").innerText =
-        "Status: " + health;
+        document.getElementById("updateMessage").innerText =
+            "Maintenance update saved successfully!";
 
-    document.getElementById("updateMessage").innerText =
-        "Maintenance update saved successfully!";
+        document.getElementById("updateMessage").style.color = "green";
 
-    document.getElementById("updateMessage").style.color = "green";
+        document.getElementById("treeHeight").value = "";
+        document.getElementById("observations").value = "";
 
-    document.getElementById("treeHeight").value = "";
-    document.getElementById("observations").value = "";
+    } catch (error) {
+        console.error(error);
+
+        document.getElementById("updateMessage").innerText =
+            "Unable to save update. Please try again.";
+    } finally {
+        saveButton.disabled = false;
+        saveButton.innerText = "Save Update";
+    }
 }
 
-// Show maintenance history
+// Display maintenance history
 function renderMaintenanceHistory() {
     const history = document.getElementById("maintenanceHistory");
 
@@ -228,12 +328,154 @@ function renderMaintenanceHistory() {
     });
 }
 
+// Caretaker login
+async function login() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const message = document.getElementById("authMessage");
+
+    if (!email || !password) {
+        message.innerText = "Enter your email and password.";
+        return;
+    }
+
+    try {
+        message.innerText = "Logging in...";
+
+        await signInWithEmailAndPassword(auth, email, password);
+
+        message.innerText = "Login successful!";
+
+    } catch (error) {
+        console.error(error);
+
+        message.innerText =
+            "Login failed. Check your email and password.";
+    }
+}
+
+// Caretaker logout
+async function logout() {
+    try {
+        await signOut(auth);
+        document.getElementById("authMessage").innerText =
+            "You have logged out.";
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+// Monitor login status
+onAuthStateChanged(auth, async user => {
+    currentUser = user;
+
+    const loginButton = document.getElementById("loginButton");
+    const logoutButton = document.getElementById("logoutButton");
+    const loginEmail = document.getElementById("loginEmail");
+    const loginPassword = document.getElementById("loginPassword");
+    const authMessage = document.getElementById("authMessage");
+
+    if (user) {
+        loginButton.style.display = "none";
+        logoutButton.style.display = "inline-block";
+
+        loginEmail.style.display = "none";
+        loginPassword.style.display = "none";
+
+        authMessage.innerText =
+            "Logged in as caretaker: " + user.email;
+
+        try {
+            await ensureTreeDocuments();
+            await migrateOldRecords();
+        } catch (error) {
+            console.error(error);
+            authMessage.innerText =
+                "Login succeeded, but setup failed. Check database permissions.";
+        }
+
+    } else {
+        loginButton.style.display = "inline-block";
+        logoutButton.style.display = "none";
+
+        loginEmail.style.display = "inline-block";
+        loginPassword.style.display = "inline-block";
+
+        authMessage.innerText = "Visitors can view tree information without logging in.";
+
+        document.getElementById("maintenanceForm").style.display = "none";
+    }
+
+    if (selectedTree) {
+        document.getElementById("maintenanceForm").style.display =
+            user ? "block" : "none";
+    }
+});
+
+// Listen for shared tree data
+onSnapshot(collection(db, "trees"), snapshot => {
+    trees = snapshot.docs.map(item => ({
+        ...item.data(),
+        id: item.id
+    }));
+
+    trees.sort((a, b) => a.id.localeCompare(b.id));
+
+    displayTrees();
+    updateDashboard();
+    openProfileFromQR();
+
+    if (selectedTree) {
+        const updatedTree = trees.find(
+            tree => tree.id === selectedTree.id
+        );
+
+        if (updatedTree) {
+            selectedTree = updatedTree;
+
+            document.getElementById("profileStatus").innerText =
+                "Status: " + getTreeStatus(updatedTree);
+        }
+    }
+}, error => {
+    console.error(error);
+    document.getElementById("treeList").innerText =
+        "Unable to load tree information.";
+});
+
+// Listen for shared maintenance records
+onSnapshot(collection(db, "maintenanceRecords"), snapshot => {
+    maintenanceRecords = snapshot.docs.map(item => ({
+        ...item.data(),
+        id: item.id
+    }));
+
+    maintenanceRecords.sort((a, b) => {
+        const timeA = a.createdAt?.toMillis?.() || 0;
+        const timeB = b.createdAt?.toMillis?.() || 0;
+        return timeA - timeB;
+    });
+
+    updateDashboard();
+    displayTrees();
+    renderMaintenanceHistory();
+
+    if (selectedTree) {
+        document.getElementById("profileStatus").innerText =
+            "Status: " + getTreeStatus(selectedTree);
+    }
+}, error => {
+    console.error(error);
+    document.getElementById("maintenanceHistory").innerText =
+        "Unable to load maintenance history.";
+});
+
 // Close profile
 function closeProfile() {
     document.getElementById("treeProfile").style.display = "none";
     selectedTree = null;
 
-    // Remove tree selection from URL
     history.replaceState(
         null,
         "",
@@ -248,7 +490,7 @@ function showMessage() {
     });
 }
 
-// Automatically open tree profile from QR code
+// Open tree profile from QR code
 function openProfileFromQR() {
     const match = window.location.hash.match(/^#tree=(.+)$/);
 
@@ -263,10 +505,14 @@ function openProfileFromQR() {
     }
 }
 
-// Initial page loading
-displayTrees();
-updateDashboard();
-openProfileFromQR();
+// Make functions available to HTML
+window.showMessage = showMessage;
+window.closeProfile = closeProfile;
 
-// Support browser back/forward navigation
+// Connect buttons
+document.getElementById("loginButton").addEventListener("click", login);
+document.getElementById("logoutButton").addEventListener("click", logout);
+document.getElementById("saveButton").addEventListener("click", saveUpdate);
+
+// Support QR code navigation
 window.addEventListener("hashchange", openProfileFromQR);
