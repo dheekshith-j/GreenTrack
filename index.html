@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenTrack - Tree Monitoring</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h2>🌳 GreenTrack</h2>
+        <nav>
+            <a href="#">Home</a>
+            <a href="#trees">Trees</a>
+            <a href="#dashboard">Dashboard</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <h1>Monitor Trees, Build a Greener Future 🌱</h1>
+            <p>A smart community-based tree monitoring system.</p>
+            <button onclick="showMessage()">Get Started</button>
+        </section>
+
+        <section class="stats" id="dashboard">
+            <div class="card">
+                <h3>Total Trees</h3>
+                <p id="totalTrees">4</p>
+            </div>
+
+            <div class="card">
+                <h3>Healthy Trees</h3>
+                <p id="healthyTrees">3</p>
+            </div>
+
+            <div class="card">
+                <h3>Need Attention</h3>
+                <p id="attentionTrees">1</p>
+            </div>
+        </section>
+
+        <section id="trees">
+            <h2>Registered Trees</h2>
+            <div id="treeList"></div>
+        </section>
+
+<section id="treeProfile" style="display:none; padding:30px 8%;">
+    <h2>Tree Profile</h2>
+
+    <div class="card">
+        <h3 id="profileName"></h3>
+        <p id="profileID"></p>
+        <p id="profileLocation"></p>
+        <p id="profileStatus"></p>
+
+<hr>
+
+<h3>Maintenance Update</h3>
+
+<label>Tree Height (cm):</label>
+<input type="number" id="treeHeight" placeholder="Enter height">
+
+<br><br>
+
+<label>Watering Status:</label>
+<select id="watering">
+    <option value="Watered">Watered</option>
+    <option value="Not Watered">Not Watered</option>
+</select>
+
+<br><br>
+
+<label>Tree Health:</label>
+<select id="health">
+    <option value="Healthy">Healthy</option>
+    <option value="Needs Attention">Needs Attention</option>
+</select>
+
+<br><br>
+
+<label>Observations:</label>
+<textarea id="observations"
+placeholder="Enter tree observations"></textarea>
+
+<br><br>
+
+<button onclick="saveUpdate()">Save Update</button>
+
+<div id="updateMessage"></div>
+<hr>
+
+<h3>Maintenance History</h3>
+
+<div id="maintenanceHistory">
+    <p>No maintenance records yet.</p>
+</div>
+
+
+        <button onclick="closeProfile()">Back to Trees</button>
+    </div>
+</section>
+
+    </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

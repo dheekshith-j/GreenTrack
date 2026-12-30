@@ -1,0 +1,250 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f8f4;
+    color: #243b2b;
+    line-height: 1.6;
+}
+
+/* Header */
+header {
+    background: #14532d;
+    color: white;
+    padding: 18px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h2 {
+    font-size: 25px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 25px;
+    font-weight: 500;
+}
+
+nav a:hover {
+    color: #bbf7d0;
+}
+
+/* Welcome section */
+.welcome {
+    text-align: center;
+    padding: 85px 20px;
+    background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+}
+
+.welcome h1 {
+    font-size: clamp(27px, 4vw, 42px);
+    margin-bottom: 15px;
+    color: #14532d;
+}
+
+.welcome p {
+    margin-bottom: 25px;
+    font-size: 18px;
+    color: #365c40;
+}
+
+button {
+    background: #15803d;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #166534;
+    transform: translateY(-2px);
+}
+
+/* Dashboard */
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    padding: 45px 8%;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px #0000000d;
+}
+
+.stats .card {
+    width: 220px;
+    text-align: center;
+    border-top: 4px solid #16a34a;
+}
+
+.stats .card h3 {
+    font-size: 17px;
+    color: #52665a;
+}
+
+.stats .card p {
+    font-size: 34px;
+    color: #15803d;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+/* Tree section */
+#trees {
+    padding: 35px 8% 55px;
+}
+
+#trees h2 {
+    margin-bottom: 25px;
+    color: #14532d;
+    font-size: 27px;
+}
+
+#treeList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+#treeList .card {
+    border: 1px solid #e2eee4;
+    transition: 0.2s;
+}
+
+#treeList .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px #00000015;
+}
+
+#treeList .card h3 {
+    color: #166534;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+#treeList .card p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 7px 0;
+}
+
+/* Tree profile */
+#treeProfile {
+    padding: 35px 8%;
+}
+
+#treeProfile > h2 {
+    color: #14532d;
+    margin-bottom: 20px;
+}
+
+#treeProfile .card {
+    width: 100%;
+    max-width: 650px;
+    border: 1px solid #e2eee4;
+}
+
+#treeProfile .card h3 {
+    color: #166534;
+    margin: 15px 0;
+}
+
+#treeProfile .card p {
+    color: #475569;
+    margin: 10px 0;
+}
+
+/* Maintenance form */
+#treeProfile label {
+    display: block;
+    font-weight: 600;
+    margin-top: 12px;
+    color: #365c40;
+}
+
+#treeProfile input,
+#treeProfile select,
+#treeProfile textarea {
+    width: 100%;
+    padding: 11px;
+    margin-top: 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 15px;
+    background: #fff;
+}
+
+#treeProfile textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+#treeProfile input:focus,
+#treeProfile select:focus,
+#treeProfile textarea:focus {
+    outline: 2px solid #86efac;
+    border-color: #15803d;
+}
+
+/* Maintenance history */
+#maintenanceHistory .card {
+    margin: 12px 0;
+    background: #f8faf9;
+    border-left: 4px solid #16a34a;
+}
+
+#maintenanceHistory p {
+    white-space: pre-line;
+}
+
+/* Horizontal lines */
+hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 22px 0;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+    header {
+        justify-content: center;
+        text-align: center;
+    }
+
+    nav a {
+        margin: 0 8px;
+    }
+
+    .welcome {
+        padding: 55px 15px;
+    }
+
+    #treeProfile {
+        padding: 25px 5%;
+    }
+
+    #treeList {
+        grid-template-columns: 1fr;
+    }
+}
