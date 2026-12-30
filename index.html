@@ -4,152 +4,286 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GreenTrack - Tree Monitoring</title>
+    <meta name="theme-color" content="#123d2c">
+
+    <title>GreenTrack | Smart Tree Monitoring</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <header>
-        <h2>🌳 GreenTrack</h2>
-        <nav>
+    <!-- HEADER -->
+    <header class="main-header">
+        <a href="#" class="brand">
+            <span class="brand-icon">🌳</span>
+            <span>Green<span class="brand-highlight">Track</span></span>
+        </a>
+
+        <nav class="main-nav">
             <a href="#">Home</a>
-            <a href="#trees">Trees</a>
             <a href="#dashboard">Dashboard</a>
+            <a href="#trees">Trees</a>
         </nav>
+
+        <details class="caretaker-access" id="caretakerLogin">
+            <summary>🔐 Caretaker Login</summary>
+
+            <div class="login-panel">
+                <h3>Welcome, Caretaker</h3>
+                <p>Sign in to manage tree maintenance records.</p>
+
+                <label for="loginEmail">Email address</label>
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="Enter your email"
+                >
+
+                <label for="loginPassword">Password</label>
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Enter your password"
+                >
+
+                <button id="loginButton" type="button" class="primary-button">
+                    Login
+                </button>
+
+                <button
+                    id="logoutButton"
+                    type="button"
+                    class="secondary-button"
+                    style="display:none;"
+                >
+                    Logout
+                </button>
+
+                <p id="authMessage" class="auth-message"></p>
+            </div>
+        </details>
     </header>
+
 
     <main>
 
-        <section class="welcome">
-            <h1>Monitor Trees, Build a Greener Future 🌱</h1>
-            <p>A smart community-based tree monitoring system.</p>
-            <button onclick="showMessage()">Get Started</button>
-        </section>
+        <!-- HERO SECTION -->
+        <section class="welcome hero-section">
 
-        <!-- Caretaker Login -->
-        <section class="card" id="caretakerLogin">
-            <h2>🌱 Tree Caretaker Login</h2>
-            <p>Only authorised caretakers can submit maintenance updates.</p>
+            <div class="hero-content">
+                <span class="eyebrow">🌱 COMMUNITY • NATURE • TECHNOLOGY</span>
 
-            <label>Email:</label>
-            <input type="email" id="loginEmail"
-                   placeholder="Enter caretaker email">
+                <h1>
+                    Growing a Greener Future,
+                    <span>One Tree at a Time.</span>
+                </h1>
 
-            <br><br>
+                <p>
+                    Monitor tree health, record maintenance activities
+                    and help build a greener, healthier community with GreenTrack.
+                </p>
 
-            <label>Password:</label>
-            <input type="password" id="loginPassword"
-                   placeholder="Enter password">
-
-            <br><br>
-
-            <button id="loginButton" type="button">Login</button>
-            <button id="logoutButton" type="button"
-                    style="display:none;">Logout</button>
-
-            <p id="authMessage"></p>
-        </section>
-
-        <section class="stats" id="dashboard">
-            <div class="card">
-                <h3>Total Trees</h3>
-                <p id="totalTrees">0</p>
+                <a href="#trees" class="hero-button">
+                    Explore Trees <span>→</span>
+                </a>
             </div>
 
-            <div class="card">
-                <h3>Healthy Trees</h3>
-                <p id="healthyTrees">0</p>
+            <div class="hero-visual">
+                <div class="hero-circle">
+                    <span>🌳</span>
+                </div>
+                <div class="hero-caption">
+                    <span class="caption-icon">🌿</span>
+                    <div>
+                        <strong>Growing Together</strong>
+                        <small>Building a greener tomorrow</small>
+                    </div>
+                </div>
             </div>
 
-            <div class="card">
-                <h3>Need Attention</h3>
-                <p id="attentionTrees">0</p>
+        </section>
+
+
+        <!-- DASHBOARD -->
+        <section class="dashboard-section" id="dashboard">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">OVERVIEW</span>
+                    <h2>GreenTrack Dashboard</h2>
+                    <p>A quick overview of registered trees and their condition.</p>
+                </div>
+
+                <span class="live-indicator">
+                    <span></span> Live Overview
+                </span>
+            </div>
+
+            <div class="stats">
+
+                <div class="card stat-card total-card">
+                    <div class="stat-top">
+                        <span>Total Trees</span>
+                        <span class="stat-icon">🌳</span>
+                    </div>
+                    <h3 id="totalTrees">0</h3>
+                    <p>Registered trees</p>
+                </div>
+
+                <div class="card stat-card healthy-card">
+                    <div class="stat-top">
+                        <span>Healthy Trees</span>
+                        <span class="stat-icon">🌱</span>
+                    </div>
+                    <h3 id="healthyTrees">0</h3>
+                    <p>Trees in healthy condition</p>
+                </div>
+
+                <div class="card stat-card attention-card">
+                    <div class="stat-top">
+                        <span>Need Attention</span>
+                        <span class="stat-icon">🍃</span>
+                    </div>
+                    <h3 id="attentionTrees">0</h3>
+                    <p>Trees requiring care</p>
+                </div>
+
             </div>
         </section>
 
-        <section id="trees">
-            <h2>Registered Trees</h2>
-            <div id="treeList">
+
+        <!-- TREE COLLECTION -->
+        <section class="trees-section" id="trees">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">OUR GREEN COMMUNITY</span>
+                    <h2>Registered Trees</h2>
+                    <p>Explore tree profiles and their latest maintenance information.</p>
+                </div>
+            </div>
+
+            <div id="treeList" class="tree-grid">
                 Loading tree information...
             </div>
+
         </section>
 
-        <!-- Tree Profile -->
-        <section id="treeProfile" style="display:none; padding:30px 8%;">
 
-            <h2>Tree Profile</h2>
+        <!-- TREE PROFILE -->
+        <section id="treeProfile" class="profile-section" style="display:none;">
 
-            <div class="card">
+            <div class="profile-heading">
+                <div>
+                    <span class="eyebrow">TREE INFORMATION</span>
+                    <h2>Tree Profile</h2>
+                </div>
 
-                <h3 id="profileName"></h3>
-                <p id="profileID"></p>
-                <p id="profileLocation"></p>
-                <p id="profileStatus"></p>
+                <button onclick="closeProfile()" class="secondary-button">
+                    ← Back to Trees
+                </button>
+            </div>
 
-                <hr>
+            <div class="profile-card card">
 
-                <!-- Only caretakers can see this form -->
-                <div id="maintenanceForm" style="display:none;">
+                <div class="profile-main">
+                    <div class="profile-visual">🌳</div>
 
-                    <h3>Maintenance Update</h3>
+                    <div class="profile-information">
+                        <span class="eyebrow">TREE DETAILS</span>
+                        <h3 id="profileName"></h3>
+                        <p id="profileID"></p>
+                        <p id="profileLocation"></p>
+                        <p id="profileStatus"></p>
+                    </div>
+                </div>
 
-                    <label>Tree Height (cm):</label>
-                    <input type="number" id="treeHeight"
-                           placeholder="Enter height">
+                <!-- CARETAKER MAINTENANCE FORM -->
+                <div id="maintenanceForm" class="maintenance-section" style="display:none;">
 
-                    <br><br>
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">CARETAKER PANEL</span>
+                            <h3>Maintenance Update</h3>
+                            <p>Record the latest observations for this tree.</p>
+                        </div>
+                    </div>
 
-                    <label>Watering Status:</label>
-                    <select id="watering">
-                        <option value="Watered">Watered</option>
-                        <option value="Not Watered">Not Watered</option>
-                    </select>
+                    <div class="maintenance-fields">
 
-                    <br><br>
+                        <div class="form-group">
+                            <label for="treeHeight">Tree Height (cm)</label>
+                            <input
+                                type="number"
+                                id="treeHeight"
+                                placeholder="Enter tree height"
+                            >
+                        </div>
 
-                    <label>Tree Health:</label>
-                    <select id="health">
-                        <option value="Healthy">Healthy</option>
-                        <option value="Needs Attention">Needs Attention</option>
-                    </select>
+                        <div class="form-group">
+                            <label for="watering">Watering Status</label>
+                            <select id="watering">
+                                <option value="Watered">Watered</option>
+                                <option value="Not Watered">Not Watered</option>
+                            </select>
+                        </div>
 
-                    <br><br>
+                        <div class="form-group">
+                            <label for="health">Tree Health</label>
+                            <select id="health">
+                                <option value="Healthy">Healthy</option>
+                                <option value="Needs Attention">Needs Attention</option>
+                            </select>
+                        </div>
 
-                    <label>Observations:</label>
-                    <textarea id="observations"
-                              placeholder="Enter tree observations"></textarea>
+                        <div class="form-group full-width">
+                            <label for="observations">Observations</label>
+                            <textarea
+                                id="observations"
+                                placeholder="Enter your observations about the tree..."
+                            ></textarea>
+                        </div>
 
-                    <br><br>
+                    </div>
 
-                    <button id="saveButton" type="button">
-                        Save Update
+                    <button id="saveButton" type="button" class="primary-button">
+                        Save Maintenance Update
                     </button>
 
                     <div id="updateMessage"></div>
 
-                    <hr>
-
                 </div>
 
-                <h3>Maintenance History</h3>
 
-                <div id="maintenanceHistory">
-                    <p>No maintenance records yet.</p>
+                <!-- MAINTENANCE HISTORY -->
+                <div class="history-section">
+                    <span class="eyebrow">ACTIVITY LOG</span>
+                    <h3>Maintenance History</h3>
+
+                    <div id="maintenanceHistory">
+                        <p>No maintenance records yet.</p>
+                    </div>
                 </div>
-
-                <br>
-
-                <button onclick="closeProfile()">Back to Trees</button>
 
             </div>
         </section>
 
     </main>
 
-    <!-- QR Code Library -->
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+        <div class="footer-brand">🌳 GreenTrack</div>
+        <p>Monitoring trees today for a greener tomorrow.</p>
+        <small>Smart Community-Based Tree Monitoring System</small>
+    </footer>
+
+
+    <!-- QR CODE LIBRARY -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-    <!-- Firebase-connected JavaScript -->
+    <!-- FIREBASE-CONNECTED JAVASCRIPT -->
     <script type="module" src="script.js"></script>
 
 </body>

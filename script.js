@@ -8,6 +8,7 @@ import {
     getDoc,
     setDoc,
     addDoc,
+    deleteDoc,
     onSnapshot,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -187,9 +188,8 @@ function displayTrees() {
 
         const qrContainer = document.getElementById("qr-" + tree.id);
 
-        // FIXED: Always use the live website URL
         const profileURL =
-            "https://dheekshith-j.github.io/GreenTrack/" +
+            window.location.href.split("#")[0] +
             "#tree=" + encodeURIComponent(tree.id);
 
         if (window.QRCode) {
@@ -325,8 +325,50 @@ function renderMaintenanceHistory() {
             (record.observations || "None");
 
         entry.appendChild(details);
+
+        // Show delete button only to logged-in caretakers
+        if (currentUser) {
+            const deleteButton = document.createElement("button");
+
+            deleteButton.innerText = "Delete Record";
+            deleteButton.className = "delete-record-button";
+
+            deleteButton.onclick = function (event) {
+                event.stopPropagation();
+                deleteMaintenanceRecord(record.id);
+            };
+
+            entry.appendChild(deleteButton);
+        }
+
         history.appendChild(entry);
     });
+}
+
+// Delete a maintenance record
+async function deleteMaintenanceRecord(recordId) {
+    if (!currentUser) {
+        alert("Only caretakers can delete records.");
+        return;
+    }
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this maintenance record?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+        await deleteDoc(
+            doc(db, "maintenanceRecords", recordId)
+        );
+
+        alert("Maintenance record deleted successfully!");
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to delete the record. Please try again.");
+    }
 }
 
 // Caretaker login
@@ -360,8 +402,10 @@ async function login() {
 async function logout() {
     try {
         await signOut(auth);
+
         document.getElementById("authMessage").innerText =
             "You have logged out.";
+
     } catch (error) {
         console.error(error);
     }
@@ -390,8 +434,10 @@ onAuthStateChanged(auth, async user => {
         try {
             await ensureTreeDocuments();
             await migrateOldRecords();
+
         } catch (error) {
             console.error(error);
+
             authMessage.innerText =
                 "Login succeeded, but setup failed. Check database permissions.";
         }
@@ -403,7 +449,8 @@ onAuthStateChanged(auth, async user => {
         loginEmail.style.display = "inline-block";
         loginPassword.style.display = "inline-block";
 
-        authMessage.innerText = "Visitors can view tree information without logging in.";
+        authMessage.innerText =
+            "Visitors can view tree information without logging in.";
 
         document.getElementById("maintenanceForm").style.display = "none";
     }
@@ -411,6 +458,8 @@ onAuthStateChanged(auth, async user => {
     if (selectedTree) {
         document.getElementById("maintenanceForm").style.display =
             user ? "block" : "none";
+
+        renderMaintenanceHistory();
     }
 });
 
@@ -441,6 +490,7 @@ onSnapshot(collection(db, "trees"), snapshot => {
     }
 }, error => {
     console.error(error);
+
     document.getElementById("treeList").innerText =
         "Unable to load tree information.";
 });
@@ -455,6 +505,7 @@ onSnapshot(collection(db, "maintenanceRecords"), snapshot => {
     maintenanceRecords.sort((a, b) => {
         const timeA = a.createdAt?.toMillis?.() || 0;
         const timeB = b.createdAt?.toMillis?.() || 0;
+
         return timeA - timeB;
     });
 
@@ -468,6 +519,7 @@ onSnapshot(collection(db, "maintenanceRecords"), snapshot => {
     }
 }, error => {
     console.error(error);
+
     document.getElementById("maintenanceHistory").innerText =
         "Unable to load maintenance history.";
 });
